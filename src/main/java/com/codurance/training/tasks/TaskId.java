@@ -3,7 +3,7 @@ package com.codurance.training.tasks;
 final class TaskId {
     private final String value;
     TaskId(String value) {
-        if (!value.matches("[0-9]+")) throw new IllegalArgumentException("Invalid ID.");
+        if (!value.matches("[A-Za-z0-9]+")) throw new IllegalArgumentException("Invalid ID.");
         this.value = value;
     }
     @Override public String toString() { return value; }

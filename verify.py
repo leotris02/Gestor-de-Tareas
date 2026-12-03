@@ -27,4 +27,9 @@ class SystemTests(unittest.TestCase):
         self.assertIn('pendiente',out)
         self.assertNotIn('hecha',out)
         self.assertNotIn('sinfecha',out)
+    def test_custom_id(self):
+        out=self.cli(['add project p','add task-id p ABC1 tarea','check ABC1','add task-id p ABC1 duplicada','add task-id p A-1 invalida','show'])
+        self.assertIn('[x] ABC1: tarea',out)
+        self.assertIn('Duplicate ID',out)
+        self.assertIn('Invalid ID',out)
 if __name__=='__main__': unittest.main(verbosity=2)

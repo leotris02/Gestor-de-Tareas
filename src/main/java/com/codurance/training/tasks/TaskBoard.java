@@ -13,6 +13,12 @@ final class TaskBoard {
         do { id = new TaskId(Long.toString(++lastId)); } while (find(id) != null);
         project.add(new Task(id, description));
     }
+    void addTask(ProjectName name, TaskId id, Description description) {
+        Project project = projects.get(name);
+        if (project == null) throw new IllegalArgumentException("Unknown project: " + name);
+        if (find(id) != null) throw new IllegalArgumentException("Duplicate ID: " + id);
+        project.add(new Task(id, description));
+    }
     Task find(TaskId id) {
         for (Project project : projects.values()) { Task task = project.find(id); if (task != null) return task; }
         return null;

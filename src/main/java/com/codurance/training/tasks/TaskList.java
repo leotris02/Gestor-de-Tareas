@@ -50,6 +50,10 @@ public final class TaskList {
             String[] task = parts[1].split(" ", 2);
             if (task.length != 2) throw new IllegalArgumentException("Invalid task command.");
             board.addTask(new ProjectName(task[0]), new Description(task[1]));
+        } else if (parts[0].equals("task-id")) {
+            String[] task = parts[1].split(" ", 3);
+            if (task.length != 3) throw new IllegalArgumentException("Use add task-id <project> <ID> <description>.");
+            board.addTask(new ProjectName(task[0]), new TaskId(task[1]), new Description(task[2]));
         }
     }
     private void help() { out.println("Commands:\n  show\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n"); }
