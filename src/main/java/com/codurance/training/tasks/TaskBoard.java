@@ -19,6 +19,7 @@ final class TaskBoard {
         if (find(id) != null) throw new IllegalArgumentException("Duplicate ID: " + id);
         project.add(new Task(id, description));
     }
+    void delete(TaskId id) { Task task = require(id); visit(project -> project.remove(task)); }
     Task find(TaskId id) {
         for (Project project : projects.values()) { Task task = project.find(id); if (task != null) return task; }
         return null;

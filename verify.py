@@ -32,4 +32,8 @@ class SystemTests(unittest.TestCase):
         self.assertIn('[x] ABC1: tarea',out)
         self.assertIn('Duplicate ID',out)
         self.assertIn('Invalid ID',out)
+    def test_delete(self):
+        out=self.cli(['add project p','add task-id p A1 borrar','delete A1','show','check A1'])
+        self.assertNotIn('borrar',out)
+        self.assertIn('Could not find a task with an ID of A1.',out)
 if __name__=='__main__': unittest.main(verbosity=2)

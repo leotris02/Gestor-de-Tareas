@@ -23,6 +23,7 @@ public final class TaskList {
         String[] parts = line.split(" ", 2);
         String rest = parts.length == 2 ? parts[1] : "";
         switch (parts[0]) {
+            case "delete": board.delete(new TaskId(rest)); break;
             case "today": today(); break;
             case "deadline": deadline(rest); break;
             case "show": show(); break;
