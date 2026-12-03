@@ -42,11 +42,11 @@ He mantenido `show` como alias de compatibilidad para la vista por proyecto. Los
 
 ## Proceso de trabajo
 
-Primero se añadieron pruebas de consola sobre el proyecto original. Después se realizaron commits separados para refactorizaciones y funcionalidades. Las pruebas de regresión se ejecutaron después de cada cambio. Al final se añadieron pruebas unitarias del dominio y pruebas de aceptación Java reutilizables desde JUnit. El historial puede consultarse con `git log --oneline`.
+Primero añadí pruebas de consola sobre el proyecto original. Después separé las refactorizaciones y las nuevas funcionalidades en distintos commits. Comprobé el comportamiento con las pruebas de regresión y añadí pruebas unitarias del dominio y pruebas de aceptación con JUnit. Consulté el historial con `git log --oneline`.
 
 ## Ejecución y pruebas
 
-Abrir `pom.xml` como proyecto Maven en IntelliJ IDEA y ejecutar el método `main` de `TaskList`. Desde la terminal, con Maven instalado:
+Abrí el proyecto en IntelliJ IDEA y ejecuté el método `main` de `TaskList`. Para ejecutar las pruebas desde la terminal, también puedo utilizar Maven:
 
 ```bash
 mvn test
@@ -54,8 +54,52 @@ mvn test
 
 También se puede ejecutar `python verify.py` con Python 3 y JDK 9 o superior. Esta alternativa compila el código para Java 8 y ejecuta siete casos externos de consola y un caso que ejecuta siete comprobaciones Java (cuatro de aceptación y tres unitarias). Las pruebas Java se reutilizan en `ApplicationTest` y `DomainTest` mediante JUnit 4.
 
-**Verificación realizada:** las ocho pruebas del verificador independiente pasan, incluidas las siete comprobaciones Java internas. Maven/JUnit no se ejecutó directamente en el entorno de preparación porque Maven no estaba instalado; queda comprobar `mvn test` en el equipo de entrega.
+**Verificación realizada:** ejecuté las pruebas desde IntelliJ IDEA y obtuve 7 pruebas superadas: 4 de aceptación y 3 unitarias. No he comprobado por separado la ejecución del comando `mvn test`.
 
-## Evidencias opcionales
+## Comprobaciones y capturas
 
-Pendiente de añadir capturas reales de IntelliJ IDEA si se desean incluir.
+### 1. Pruebas automatizadas
+
+Ejecuté todas las pruebas desde IntelliJ IDEA. Comprobé que las cuatro pruebas de aceptación y las tres pruebas unitarias terminaron correctamente.
+
+![Siete pruebas superadas](capturas/01-pruebas.png)
+
+### 2. Creación de proyectos y tareas
+
+Creé los proyectos Instituto y Personal, añadí tres tareas y utilicé `view by project` para comprobar que aparecían agrupadas correctamente con sus identificadores automáticos.
+
+![Proyectos y tareas](capturas/02-proyectos.png)
+
+### 3. Fechas límite y tareas del día
+
+Asigné fechas límite a las tareas 1 y 2 mediante `deadline`. Después ejecuté `today` y comprobé que solo aparecía la tarea pendiente con fecha límite del 3 de diciembre de 2026, que era el día de la prueba.
+
+![Fechas límite y tareas del día](capturas/03-plazos.png)
+
+### 4. Identificadores personalizados
+
+Creé dos tareas con los identificadores DAW01 y P01 utilizando `add task-id`. Marqué DAW01 como completada con `check DAW01` y comprobé que aparecía marcada en la vista por proyecto.
+
+![Identificadores personalizados](capturas/04-identificadores.png)
+
+### 5. Eliminación de tareas
+
+Ejecuté `delete P01` y volví a consultar los proyectos. Comprobé que la tarea Organizar escritorio ya no aparecía y que las demás se mantenían.
+
+![Eliminación de una tarea](capturas/05-eliminacion.png)
+
+### 6. Vistas y agrupación
+
+Utilicé `view by date` para consultar las tareas agrupadas por su fecha de creación y `view by deadline` para agruparlas por fecha límite. Comprobé que las tareas sin plazo aparecían al final. La vista por proyecto se puede comprobar en las capturas anteriores.
+
+![Vistas por fecha y plazo](capturas/06-vistas.png)
+
+### 7. Historial de commits
+
+Ejecuté `git status` y `git log --oneline` desde la terminal. Comprobé que no había cambios pendientes y que aparecían los 14 commits correspondientes al proyecto inicial, las pruebas, las refactorizaciones, las funcionalidades y la documentación inicial. Después incorporé estas capturas en un commit adicional.
+
+![Historial de commits anterior a las capturas](capturas/07-historial.png)
+
+## Conclusión
+
+He incorporado las cinco funcionalidades solicitadas manteniendo el funcionamiento original. He separado la lógica de las tareas de la consola y he utilizado objetos de valor para representar los datos del dominio. Con las pruebas automatizadas y las comprobaciones manuales he verificado el comportamiento de la aplicación.
