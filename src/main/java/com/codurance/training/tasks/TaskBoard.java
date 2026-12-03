@@ -9,7 +9,9 @@ final class TaskBoard {
     void addTask(ProjectName name, Description description) {
         Project project = projects.get(name);
         if (project == null) throw new IllegalArgumentException("Could not find a project with the name \"" + name + "\".");
-        project.add(new Task(new TaskId(Long.toString(++lastId)), description));
+        TaskId id;
+        do { id = new TaskId(Long.toString(++lastId)); } while (find(id) != null);
+        project.add(new Task(id, description));
     }
     Task find(TaskId id) {
         for (Project project : projects.values()) { Task task = project.find(id); if (task != null) return task; }
