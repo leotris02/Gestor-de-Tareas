@@ -5,6 +5,10 @@ class SystemTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         subprocess.run(['javac','--release','8','-d',cls.tmp.name]+[str(p) for p in (ROOT/'src/main/java').rglob('*.java')],check=True)
+        subprocess.run(['javac','--release','8','-cp',cls.tmp.name,'-d',cls.tmp.name,str(next((ROOT/'src/test/java').rglob('Checks.java')))],check=True)
+    def test_java_checks(self):
+        result=subprocess.run(['java','-cp',self.tmp.name,'com.codurance.training.tasks.Checks'],text=True,capture_output=True,check=True)
+        print(result.stdout.strip())
     @classmethod
     def tearDownClass(cls): cls.tmp.cleanup()
     def cli(self, commands):

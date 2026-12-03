@@ -2,12 +2,18 @@ package com.codurance.training.tasks;
 
 import java.io.*;
 public final class TaskList {
-    private final CalendarSource calendar = new SystemCalendar();
-    private final TaskBoard board = new TaskBoard(calendar);
+    private final CalendarSource calendar;
+    private final TaskBoard board;
     private final BufferedReader in;
     private final PrintWriter out;
     public TaskList() { this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out)); }
-    TaskList(BufferedReader in, PrintWriter out) { this.in = in; this.out = out; }
+    TaskList(BufferedReader in, PrintWriter out) { this(in, out, new SystemCalendar()); }
+    TaskList(BufferedReader in, PrintWriter out, CalendarSource calendar) {
+        this.in = in;
+        this.out = out;
+        this.calendar = calendar;
+        this.board = new TaskBoard(calendar);
+    }
     public static void main(String[] args) throws Exception { new TaskList().run(); }
     public void run() {
         try {
@@ -35,7 +41,7 @@ public final class TaskList {
             default: out.println("I don't know what the command \"" + parts[0] + "\" is.");
         }
     }
-    private void today() { TaskDate date = calendar.today(); board.visitTasks((name, task) -> { if (task.dueOn(date) == Status.PENDING) print(task); }); }
+    private void today() { TaskDate date = calendar.today(); board.visitTasks((name, task) -> { if (task.dueOn(date) == DeadlineMatch.MATCH) print(task); }); }
     private void deadline(String rest) {
         String[] parts = rest.split(" ", 2);
         if (parts.length != 2) throw new IllegalArgumentException("Use deadline <ID> <YYYY-MM-DD>.");
@@ -67,5 +73,5 @@ public final class TaskList {
             board.addTask(new ProjectName(task[0]), new TaskId(task[1]), new Description(task[2]));
         }
     }
-    private void help() { out.println("Commands:\n  view by project\n  view by date\n  view by deadline\n  deadline <ID> <YYYY-MM-DD>\n  today\n  delete <ID>\n  add task-id <project> <ID> <description>\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n"); }
+    private void help() { out.println("Commands:\n  view by project\n  view by date\n  view by deadline\n  deadline <ID> <YYYY-MM-DD>\n  today\n  delete <ID>\n  add task-id <project> <ID> <description>\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n  quit\n"); }
 }
