@@ -2,6 +2,7 @@ package com.codurance.training.tasks;
 
 import java.io.*;
 public final class TaskList {
+    private final CalendarSource calendar = new SystemCalendar();
     private final TaskBoard board = new TaskBoard();
     private final BufferedReader in;
     private final PrintWriter out;
@@ -22,6 +23,7 @@ public final class TaskList {
         String[] parts = line.split(" ", 2);
         String rest = parts.length == 2 ? parts[1] : "";
         switch (parts[0]) {
+            case "today": today(); break;
             case "deadline": deadline(rest); break;
             case "show": show(); break;
             case "add": add(rest); break;
@@ -31,6 +33,7 @@ public final class TaskList {
             default: out.println("I don't know what the command \"" + parts[0] + "\" is.");
         }
     }
+    private void today() { TaskDate date = calendar.today(); board.visitTasks((name, task) -> { if (task.dueOn(date) == Status.PENDING) print(task); }); }
     private void deadline(String rest) {
         String[] parts = rest.split(" ", 2);
         if (parts.length != 2) throw new IllegalArgumentException("Use deadline <ID> <YYYY-MM-DD>.");

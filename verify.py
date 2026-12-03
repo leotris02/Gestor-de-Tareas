@@ -21,4 +21,10 @@ class SystemTests(unittest.TestCase):
         out=self.cli(['add project p','add task p tarea','deadline 1 2026-12-04','show','deadline 1 2026-02-30'])
         self.assertIn('(deadline: 2026-12-04)',out)
         self.assertIn('Invalid date',out)
+    def test_today(self):
+        date=datetime.date.today().isoformat()
+        out=self.cli(['add project p','add task p pendiente','add task p hecha','add task p sinfecha','deadline 1 '+date,'deadline 2 '+date,'check 2','today'])
+        self.assertIn('pendiente',out)
+        self.assertNotIn('hecha',out)
+        self.assertNotIn('sinfecha',out)
 if __name__=='__main__': unittest.main(verbosity=2)
