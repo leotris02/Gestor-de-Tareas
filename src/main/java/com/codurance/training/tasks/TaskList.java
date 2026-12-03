@@ -1,147 +1,46 @@
 package com.codurance.training.tasks;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
+import java.io.*;
 public final class TaskList {
-    private static final String QUIT = "quit";
-
-    private final Map<String, List<Task>> tasks = new LinkedHashMap<>();
+    private final TaskBoard board = new TaskBoard();
     private final BufferedReader in;
     private final PrintWriter out;
-
-    private long lastId = 0;
-
-    public static void main(String[] args) throws Exception {
-        new TaskList().run();
-    }
-
-    public TaskList() {
-        this.in = new BufferedReader(new InputStreamReader(System.in));
-        this.out = new PrintWriter(System.out);
-    }
-
+    public TaskList() { this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out)); }
+    TaskList(BufferedReader in, PrintWriter out) { this.in = in; this.out = out; }
+    public static void main(String[] args) throws Exception { new TaskList().run(); }
     public void run() {
-        while (true) {
-            out.print("> ");
-            out.flush();
-            String command;
-            try {
-                command = in.readLine();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+        try {
+            while (true) {
+                out.print("> "); out.flush();
+                String line = in.readLine();
+                if (line == null || line.equals("quit")) return;
+                try { execute(line); } catch (IllegalArgumentException e) { out.println(e.getMessage()); }
             }
-            if (command.equals(QUIT)) {
-                break;
-            }
-            execute(command);
+        } catch (IOException e) { throw new RuntimeException(e); }
+    }
+    private void execute(String line) {
+        String[] parts = line.split(" ", 2);
+        String rest = parts.length == 2 ? parts[1] : "";
+        switch (parts[0]) {
+            case "show": show(); break;
+            case "add": add(rest); break;
+            case "check": board.require(new TaskId(rest)).check(); break;
+            case "uncheck": board.require(new TaskId(rest)).uncheck(); break;
+            case "help": help(); break;
+            default: out.println("I don't know what the command \"" + parts[0] + "\" is.");
         }
     }
-
-    private void execute(String commandLine) {
-        String[] commandRest = commandLine.split(" ", 2);
-        String command = commandRest[0];
-        switch (command) {
-            case "show":
-                show();
-                break;
-            case "add":
-                add(commandRest[1]);
-                break;
-            case "check":
-                check(commandRest[1]);
-                break;
-            case "uncheck":
-                uncheck(commandRest[1]);
-                break;
-            case "help":
-                help();
-                break;
-            default:
-                error(command);
-                break;
+    private void show() { board.visit(project -> { out.println(project.name()); project.visit((name, task) -> print(task)); out.println(); }); }
+    private void print(Task task) { out.printf("    [%c] %s: %s%n", task.status() == Status.DONE ? 'x' : ' ', task.id(), task.description()); }
+    private void add(String rest) {
+        String[] parts = rest.split(" ", 2);
+        if (parts.length != 2) throw new IllegalArgumentException("Invalid add command.");
+        if (parts[0].equals("project")) board.addProject(new ProjectName(parts[1]));
+        else if (parts[0].equals("task")) {
+            String[] task = parts[1].split(" ", 2);
+            if (task.length != 2) throw new IllegalArgumentException("Invalid task command.");
+            board.addTask(new ProjectName(task[0]), new Description(task[1]));
         }
     }
-
-    private void show() {
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            out.println(project.getKey());
-            for (Task task : project.getValue()) {
-                out.printf("    [%c] %d: %s%n", (task.isDone() ? 'x' : ' '), task.getId(), task.getDescription());
-            }
-            out.println();
-        }
-    }
-
-    private void add(String commandLine) {
-        String[] subcommandRest = commandLine.split(" ", 2);
-        String subcommand = subcommandRest[0];
-        if (subcommand.equals("project")) {
-            addProject(subcommandRest[1]);
-        } else if (subcommand.equals("task")) {
-            String[] projectTask = subcommandRest[1].split(" ", 2);
-            addTask(projectTask[0], projectTask[1]);
-        }
-    }
-
-    private void addProject(String name) {
-        tasks.put(name, new ArrayList<Task>());
-    }
-
-    private void addTask(String project, String description) {
-        List<Task> projectTasks = tasks.get(project);
-        if (projectTasks == null) {
-            out.printf("Could not find a project with the name \"%s\".", project);
-            out.println();
-            return;
-        }
-        projectTasks.add(new Task(nextId(), description, false));
-    }
-
-    private void check(String idString) {
-        setDone(idString, true);
-    }
-
-    private void uncheck(String idString) {
-        setDone(idString, false);
-    }
-
-    private void setDone(String idString, boolean done) {
-        int id = Integer.parseInt(idString);
-        for (Map.Entry<String, List<Task>> project : tasks.entrySet()) {
-            for (Task task : project.getValue()) {
-                if (task.getId() == id) {
-                    task.setDone(done);
-                    return;
-                }
-            }
-        }
-        out.printf("Could not find a task with an ID of %d.", id);
-        out.println();
-    }
-
-    private void help() {
-        out.println("Commands:");
-        out.println("  show");
-        out.println("  add project <project name>");
-        out.println("  add task <project name> <task description>");
-        out.println("  check <task ID>");
-        out.println("  uncheck <task ID>");
-        out.println();
-    }
-
-    private void error(String command) {
-        out.printf("I don't know what the command \"%s\" is.", command);
-        out.println();
-    }
-
-    private long nextId() {
-        return ++lastId;
-    }
+    private void help() { out.println("Commands:\n  show\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n"); }
 }
