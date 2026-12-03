@@ -17,4 +17,8 @@ class SystemTests(unittest.TestCase):
         out=self.cli(['add task nada prueba','check 99'])
         self.assertIn('Could not find a project with the name "nada".',out)
         self.assertIn('Could not find a task with an ID of 99.',out)
+    def test_deadline(self):
+        out=self.cli(['add project p','add task p tarea','deadline 1 2026-12-04','show','deadline 1 2026-02-30'])
+        self.assertIn('(deadline: 2026-12-04)',out)
+        self.assertIn('Invalid date',out)
 if __name__=='__main__': unittest.main(verbosity=2)

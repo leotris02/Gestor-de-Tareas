@@ -22,6 +22,7 @@ public final class TaskList {
         String[] parts = line.split(" ", 2);
         String rest = parts.length == 2 ? parts[1] : "";
         switch (parts[0]) {
+            case "deadline": deadline(rest); break;
             case "show": show(); break;
             case "add": add(rest); break;
             case "check": board.require(new TaskId(rest)).check(); break;
@@ -30,8 +31,14 @@ public final class TaskList {
             default: out.println("I don't know what the command \"" + parts[0] + "\" is.");
         }
     }
+    private void deadline(String rest) {
+        String[] parts = rest.split(" ", 2);
+        if (parts.length != 2) throw new IllegalArgumentException("Use deadline <ID> <YYYY-MM-DD>.");
+        try { board.require(new TaskId(parts[0])).assignDeadline(new TaskDate(java.time.LocalDate.parse(parts[1]))); }
+        catch (java.time.format.DateTimeParseException e) { throw new IllegalArgumentException("Invalid date. Use YYYY-MM-DD."); }
+    }
     private void show() { board.visit(project -> { out.println(project.name()); project.visit((name, task) -> print(task)); out.println(); }); }
-    private void print(Task task) { out.printf("    [%c] %s: %s%n", task.status() == Status.DONE ? 'x' : ' ', task.id(), task.description()); }
+    private void print(Task task) { out.printf("    [%c] %s: %s%s%n", task.status() == Status.DONE ? 'x' : ' ', task.id(), task.description(), task.deadline() == null ? "" : " (deadline: " + task.deadline() + ")"); }
     private void add(String rest) {
         String[] parts = rest.split(" ", 2);
         if (parts.length != 2) throw new IllegalArgumentException("Invalid add command.");
