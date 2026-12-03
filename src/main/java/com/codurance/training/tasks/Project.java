@@ -9,5 +9,6 @@ final class Project {
     ProjectName name() { return name; }
     void add(Task task) { tasks.add(task); }
     void visit(TaskVisitor visitor) { for (Task task : tasks) visitor.visit(name, task); }
+    void remove(Task task) { tasks.remove(task); }
     Task find(TaskId id) { for (Task task : tasks) if (task.id().equals(id)) return task; return null; }
 }
