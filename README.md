@@ -1,7 +1,8 @@
 # Proyecto: Gestor de Tareas
 
-**Grupo:** DAW 2
+**Leandro Trista DAW 2**
 
+**Repositorio de GitHub:** [Gestor de Tareas](https://github.com/leotris02/Gestor-de-Tareas)
 ## Objetivo
 
 He partido del proyecto de consola proporcionado por el profesor. He separado la gestión de las tareas de la entrada y salida por consola y he incorporado las cinco funcionalidades solicitadas.
