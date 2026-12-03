@@ -3,7 +3,7 @@ package com.codurance.training.tasks;
 import java.io.*;
 public final class TaskList {
     private final CalendarSource calendar = new SystemCalendar();
-    private final TaskBoard board = new TaskBoard();
+    private final TaskBoard board = new TaskBoard(calendar);
     private final BufferedReader in;
     private final PrintWriter out;
     public TaskList() { this(new BufferedReader(new InputStreamReader(System.in)), new PrintWriter(System.out)); }
@@ -41,7 +41,7 @@ public final class TaskList {
         try { board.require(new TaskId(parts[0])).assignDeadline(new TaskDate(java.time.LocalDate.parse(parts[1]))); }
         catch (java.time.format.DateTimeParseException e) { throw new IllegalArgumentException("Invalid date. Use YYYY-MM-DD."); }
     }
-    private void show() { board.visit(project -> { out.println(project.name()); project.visit((name, task) -> print(task)); out.println(); }); }
+    private void show() { new ProjectView(out, this::print).display(board); }
     private void print(Task task) { out.printf("    [%c] %s: %s%s%n", task.status() == Status.DONE ? 'x' : ' ', task.id(), task.description(), task.deadline() == null ? "" : " (deadline: " + task.deadline() + ")"); }
     private void add(String rest) {
         String[] parts = rest.split(" ", 2);
