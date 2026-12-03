@@ -9,6 +9,7 @@ public final class Task {
     TaskId id() { return id; }
     Description description() { return description; }
     Status status() { return status; }
+    Status dueOn(TaskDate date) { return status == Status.PENDING && deadline != null && deadline.compareTo(date) == 0 ? Status.PENDING : Status.DONE; }
     TaskDate deadline() { return deadline; }
     void assignDeadline(TaskDate date) { deadline = date; }
     void check() { status = Status.DONE; }

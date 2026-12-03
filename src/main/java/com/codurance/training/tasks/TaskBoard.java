@@ -16,5 +16,6 @@ final class TaskBoard {
         return null;
     }
     Task require(TaskId id) { Task task = find(id); if (task == null) throw new IllegalArgumentException("Could not find a task with an ID of " + id + "."); return task; }
+    void visitTasks(TaskVisitor visitor) { visit(project -> project.visit(visitor)); }
     void visit(ProjectVisitor visitor) { for (Project project : projects.values()) visitor.visit(project); }
 }
