@@ -36,4 +36,10 @@ class SystemTests(unittest.TestCase):
         out=self.cli(['add project p','add task-id p A1 borrar','delete A1','show','check A1'])
         self.assertNotIn('borrar',out)
         self.assertIn('Could not find a task with an ID of A1.',out)
+    def test_views(self):
+        out=self.cli(['add project p','add task p tarde','add task p pronto','add task p sinfecha','deadline 1 2026-12-30','deadline 2 2026-12-04','view by deadline'])
+        self.assertLess(out.index('pronto'),out.index('tarde'))
+        self.assertIn('No deadline',out)
+        self.assertIn(datetime.date.today().isoformat(),self.cli(['add project p','add task p tarea','view by date']))
+        self.assertIn('p\n',self.cli(['add project p','view by project']))
 if __name__=='__main__': unittest.main(verbosity=2)

@@ -27,6 +27,7 @@ public final class TaskList {
             case "today": today(); break;
             case "deadline": deadline(rest); break;
             case "show": show(); break;
+            case "view": view(rest); break;
             case "add": add(rest); break;
             case "check": board.require(new TaskId(rest)).check(); break;
             case "uncheck": board.require(new TaskId(rest)).uncheck(); break;
@@ -40,6 +41,15 @@ public final class TaskList {
         if (parts.length != 2) throw new IllegalArgumentException("Use deadline <ID> <YYYY-MM-DD>.");
         try { board.require(new TaskId(parts[0])).assignDeadline(new TaskDate(java.time.LocalDate.parse(parts[1]))); }
         catch (java.time.format.DateTimeParseException e) { throw new IllegalArgumentException("Invalid date. Use YYYY-MM-DD."); }
+    }
+    private void view(String rest) {
+        java.util.Map<String, TaskView> views = new java.util.LinkedHashMap<>();
+        views.put("by project", new ProjectView(out, this::print));
+        views.put("by date", new DateView(out, this::print, Task::created));
+        views.put("by deadline", new DateView(out, this::print, Task::deadline));
+        TaskView view = views.get(rest);
+        if (view == null) throw new IllegalArgumentException("Unknown view.");
+        view.display(board);
     }
     private void show() { new ProjectView(out, this::print).display(board); }
     private void print(Task task) { out.printf("    [%c] %s: %s%s%n", task.status() == Status.DONE ? 'x' : ' ', task.id(), task.description(), task.deadline() == null ? "" : " (deadline: " + task.deadline() + ")"); }
@@ -57,5 +67,5 @@ public final class TaskList {
             board.addTask(new ProjectName(task[0]), new TaskId(task[1]), new Description(task[2]));
         }
     }
-    private void help() { out.println("Commands:\n  show\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n"); }
+    private void help() { out.println("Commands:\n  view by project\n  view by date\n  view by deadline\n  deadline <ID> <YYYY-MM-DD>\n  today\n  delete <ID>\n  add task-id <project> <ID> <description>\n  add project <project name>\n  add task <project name> <task description>\n  check <task ID>\n  uncheck <task ID>\n"); }
 }
